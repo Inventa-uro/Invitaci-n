@@ -1,0 +1,248 @@
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invitación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --fondo1:#050818; --fondo2:#1a1f4a; --texto:#e9e6f5; --acento:#e5c06b;
+  --tarjeta:rgba(20,26,66,.55); --borde:rgba(229,192,107,.35); --boton-texto:#0a0d26;
+  --brillo:0 0 18px rgba(229,192,107,.55); --f-titulo:'Cinzel',serif; --f-texto:'Cormorant Garamond',serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--f-texto); color: var(--texto); text-align: center;
+         background: linear-gradient(180deg, var(--fondo1), var(--fondo2)); background-attachment: fixed; }
+  canvas#efecto { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  main, footer { position: relative; z-index: 1; }
+  h1, h2, h3 { font-family: var(--f-titulo); font-weight: normal; }
+  h1 { font-size: clamp(2.8rem, 11vw, 5rem); line-height: 1.1; color: var(--acento); text-shadow: var(--brillo); }
+  h2 { font-size: clamp(1.8rem, 6vw, 2.6rem); color: var(--acento); margin-bottom: 18px; }
+  p { line-height: 1.6; font-size: 1.05rem; }
+  section { min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; padding: 60px 22px; }
+
+  /* Portada */
+  #portada { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column;
+             align-items: center; justify-content: center; padding: 24px;
+             background: linear-gradient(160deg, var(--fondo1), var(--fondo2));
+             transition: transform 1.3s ease, opacity 1.3s ease; }
+  #portada.abierta { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+  #portada .pequeno { letter-spacing: 4px; text-transform: uppercase; font-size: .85rem; margin: 14px 0 30px; }
+
+  .boton { display: inline-block; margin: 8px; padding: 14px 34px; border: 2px solid var(--acento);
+           border-radius: 40px; background: var(--acento); color: var(--boton-texto); font-size: 1rem;
+           font-family: var(--f-texto); text-decoration: none; cursor: pointer; transition: transform .3s, box-shadow .3s; }
+  .boton:hover { transform: scale(1.06); box-shadow: var(--brillo); }
+  .boton.vacio { background: transparent; color: var(--acento); }
+
+  .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 18px;
+             padding: 26px; max-width: 440px; width: 100%; margin: 12px 0; backdrop-filter: blur(6px);
+             box-shadow: 0 8px 28px rgba(0,0,0,.18); }
+  .tarjeta h3 { color: var(--acento); font-size: 1.5rem; margin-bottom: 6px; }
+
+  /* Cuenta regresiva */
+  #contador { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  #contador div { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px;
+                  padding: 14px 8px; min-width: 74px; font-size: .85rem; }
+  #contador strong { display: block; font-size: 2rem; color: var(--acento); font-family: var(--f-titulo); }
+
+  /* Galería */
+  #galeria .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                      gap: 12px; width: 100%; max-width: 760px; }
+  #galeria img { width: 100%; height: 200px; object-fit: cover; border-radius: 14px; cursor: zoom-in;
+                 border: 2px solid var(--borde); transition: transform .4s; }
+  #galeria img:hover { transform: scale(1.04) rotate(-1deg); }
+  #visor { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.88); display: none;
+           align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
+  #visor.activo { display: flex; }
+  #visor img { max-width: 100%; max-height: 90vh; border-radius: 12px; }
+
+  /* Botón de música */
+  #btnMusica { position: fixed; right: 16px; bottom: 16px; z-index: 25; width: 52px; height: 52px;
+               border-radius: 50%; border: 2px solid var(--acento); background: var(--tarjeta);
+               color: var(--acento); font-size: 1.3rem; cursor: pointer; display: none; backdrop-filter: blur(6px); }
+  #btnMusica.activo { display: block; }
+  #btnMusica.sonando { animation: giro 6s linear infinite; }
+  @keyframes giro { to { transform: rotate(360deg); } }
+
+  /* Transiciones al hacer scroll */
+  .aparece { opacity: 0; transform: translateY(60px); transition: opacity 1s ease, transform 1s ease; }
+  .aparece.desde-izq { transform: translateX(-80px); }
+  .aparece.desde-der { transform: translateX(80px); }
+  .aparece.visible { opacity: 1; transform: none; }
+  .r1 { transition-delay: .2s; } .r2 { transition-delay: .4s; } .r3 { transition-delay: .6s; }
+
+  footer { padding: 40px 20px 80px; font-size: .9rem; opacity: .8; }
+  h1{letter-spacing:4px} p{font-size:1.2rem}
+</style>
+</head>
+<body>
+
+<canvas id="efecto"></canvas>
+
+<div id="portada">
+  <p class="pequeno" id="pPortada"></p>
+  <h1 id="nPortada"></h1>
+  <p class="pequeno" id="fPortada" style="margin-bottom:34px"></p>
+  <button class="boton" id="btnAbrir">Abrir invitación</button>
+</div>
+
+<button id="btnMusica" title="Música">♪</button>
+<audio id="audio" loop></audio>
+<div id="visor"><img alt=""></div>
+
+<main id="contenido"></main>
+<footer id="pie"></footer>
+
+<script>
+/* =====================================================================
+   ✏️  CONFIGURACIÓN — AQUÍ CAMBIAS TODO LO IMPORTANTE
+   ===================================================================== */
+const CONFIG = {
+  nombres: "Erik & Yasmin",
+  frase: "Todos los días juntos son días maravillosos y queremos que nos acompañen en el más importante de todos",
+  fecha: "2027-03-14T15:30:00",       // año-mes-día T hora (formato 24 h)
+  fechaTexto: "Domingo 14 de marzo de 2027",
+
+  // 🎵 MÚSICA: pon el archivo mp3 en la misma carpeta y escribe su nombre.
+  //    Déjalo vacío ("") si no quieres música.
+   musica: "thiswillbe.mp3",
+
+  fotos: [
+    "foto1.jpeg",
+    "foto2.jpeg",
+    "foto3.jpeg",
+    "foto4.jpeg",
+  ],
+
+  eventos: [
+    { titulo: "Recepción", detalle: "15:30 hrs · Salón Campestre Galabid. Camino a las válvulas #8 San Cristobal Tepatlaxco" },
+    { titulo: "Vestimenta", detalle: "Casual-Formal" },
+  ],
+  mapa: "https://www.google.com/maps/place/19%C2%B017'53.2%22N+98%C2%B026'18.1%22W/@19.2981047,-98.4409296,17z/data=!4m4!3m3!8m2!3d19.2981047!4d-98.4383547?hl=es&entry=ttu&g_ep=EgoyMDI2MTIxNS4wIKXMDSoASAFQAw%3D%3D",
+  formulario: "https://docs.google.com/forms/d/e/1FAIpQLSduiiX_k1vCoAn-iTOoxfjxMZwsXXzthiZ5adqOaORR-bWr7Q/viewform",   // enlace de Google Forms
+};
+/* ===================================================================== */
+
+const $ = (id) => document.getElementById(id);
+
+/* ---------- Construir la invitación ---------- */
+$("pPortada").textContent = "Estás invitado";
+$("nPortada").textContent = CONFIG.nombres;
+$("fPortada").textContent = CONFIG.fechaTexto;
+
+let html = `
+<section>
+  <p class="aparece">${CONFIG.frase}</p>
+  <h1 class="aparece r1">${CONFIG.nombres}</h1>
+  <p class="aparece r2">${CONFIG.fechaTexto}</p>
+</section>
+
+<section>
+  <h2 class="aparece">Falta muy poco</h2>
+  <div id="contador" class="aparece r1">
+    <div><strong id="d">0</strong>días</div><div><strong id="h">0</strong>horas</div>
+    <div><strong id="m">0</strong>min</div><div><strong id="s">0</strong>seg</div>
+  </div>
+</section>
+
+<section>
+  <h2 class="aparece">Detalles</h2>
+  ${CONFIG.eventos.map((e, i) => `
+    <div class="tarjeta aparece ${i % 2 ? "desde-der" : "desde-izq"}">
+      <h3>${e.titulo}</h3><p>${e.detalle}</p>
+    </div>`).join("")}
+  <a class="boton vacio aparece" href="${CONFIG.mapa}" target="_blank">Ver ubicación</a>
+</section>`;
+
+if (CONFIG.fotos.length > 0) {
+  html += `
+<section id="galeria">
+  <h2 class="aparece">Nuestra historia</h2>
+  <div class="rejilla">
+    ${CONFIG.fotos.map((f, i) => `<img class="aparece r${(i % 3) + 1}" src="${f}" alt="Foto ${i + 1}">`).join("")}
+  </div>
+</section>`;
+}
+
+html += `
+<section>
+  <h2 class="aparece">¿Nos acompañas?</h2>
+  <p class="aparece r1">Confirma tu asistencia con este formulario</p>
+  <a class="boton aparece r2" href="${CONFIG.formulario}" target="_blank">Confirmar asistencia</a>
+</section>`;
+
+$("contenido").innerHTML = html;
+$("pie").textContent = CONFIG.nombres + " · " + CONFIG.fechaTexto;
+
+/* ---------- Transiciones al hacer scroll ---------- */
+const observador = new IntersectionObserver((entradas) => {
+  entradas.forEach((e) => { if (e.isIntersecting) e.target.classList.add("visible"); });
+}, { threshold: 0.2 });
+document.querySelectorAll(".aparece").forEach((el) => observador.observe(el));
+
+/* ---------- Cuenta regresiva ---------- */
+const meta = new Date(CONFIG.fecha);
+function actualizar() {
+  const r = Math.max(0, meta - new Date());
+  $("d").textContent = Math.floor(r / 864e5);
+  $("h").textContent = Math.floor(r / 36e5) % 24;
+  $("m").textContent = Math.floor(r / 6e4) % 60;
+  $("s").textContent = Math.floor(r / 1e3) % 60;
+}
+actualizar(); setInterval(actualizar, 1000);
+
+/* ---------- Música ---------- */
+const audio = $("audio"), btn = $("btnMusica");
+if (CONFIG.musica) { audio.src = CONFIG.musica; btn.classList.add("activo"); }
+btn.onclick = () => {
+  if (audio.paused) { audio.play(); btn.classList.add("sonando"); }
+  else { audio.pause(); btn.classList.remove("sonando"); }
+};
+$("btnAbrir").onclick = () => {
+  $("portada").classList.add("abierta");
+  if (CONFIG.musica) audio.play().then(() => btn.classList.add("sonando")).catch(() => {});
+};
+
+/* ---------- Visor de fotos ---------- */
+document.querySelectorAll("#galeria img").forEach((img) => {
+  img.onclick = () => { $("visor").querySelector("img").src = img.src; $("visor").classList.add("activo"); };
+});
+$("visor").onclick = () => $("visor").classList.remove("activo");
+
+/* ---------- Efecto de fondo: estrellas ---------- */
+const cv = $("efecto"), ctx = cv.getContext("2d");
+let W, H, parts = [];
+function medir() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+addEventListener("resize", medir); medir();
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+
+parts = Array.from({length: 160}, () => ({x: rnd(0, 1), y: rnd(0, 1), r: rnd(.4, 1.8), f: rnd(0, 6.28), v: rnd(.01, .04)}));
+let fugaz = null;
+function dibujar() {
+  ctx.clearRect(0, 0, W, H);
+  parts.forEach((p) => {
+    p.f += p.v;
+    ctx.globalAlpha = .4 + .6 * Math.abs(Math.sin(p.f));
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(p.x * W, p.y * H, p.r, 0, 6.28); ctx.fill();
+  });
+  if (!fugaz && Math.random() < .006) fugaz = {x: rnd(.2, 1) * W, y: rnd(0, .4) * H, l: 0};
+  if (fugaz) {
+    const g = ctx.createLinearGradient(fugaz.x, fugaz.y, fugaz.x + 120, fugaz.y - 60);
+    g.addColorStop(0, "rgba(255,255,255,.9)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.globalAlpha = 1; ctx.strokeStyle = g; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(fugaz.x, fugaz.y); ctx.lineTo(fugaz.x + 120, fugaz.y - 60); ctx.stroke();
+    fugaz.x -= 14; fugaz.y += 7; fugaz.l++;
+    if (fugaz.l > 50) fugaz = null;
+  }
+  requestAnimationFrame(dibujar);
+}
+dibujar();
+
+</script>
+</body>
+</html>
